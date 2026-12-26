@@ -1,0 +1,40 @@
+EdgeTraffic Guard - Development Workstation
+Date: Sat Dec 26 14:15:03 IST 2026
+
+OS:
+
+WindowsProductName OsBuildNumber
+------------------ -------------
+Windows 10 Pro     26300        
+
+
+
+Python:
+Python 3.12.10
+
+GPU:
+Sat Dec 26 14:15:10 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 596.71                 Driver Version: 596.71         CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX 2000 Ada Gene...  WDDM  |   00000000:01:00.0 Off |                  Off |
+| 30%   32C    P0             16W /   70W |       0MiB /  16380MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+
+PyTorch:
+2.16.0+cu132
+CUDA: 13.2
+GPU: NVIDIA RTX 2000 Ada Generation
