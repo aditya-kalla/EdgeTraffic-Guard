@@ -1,3 +1,4 @@
+
 # Python
 .venv/
 venv/
@@ -6,6 +7,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.ipynb_checkpoints/
 
 # Environment and secrets
 .env
@@ -13,12 +15,13 @@ __pycache__/
 !.env.example
 *.pem
 *.key
+*.crt
+*.p12
+certs/
 
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
 
@@ -28,6 +31,7 @@ Thumbs.db
 *.onnx
 *.engine
 *.hef
+*.tflite
 data/raw/
 data/processed/
 datasets/
@@ -38,6 +42,17 @@ outputs/
 logs/
 checkpoints/
 wandb/
+Phase_*/outputs/
+Phase_*/runs/
+
+# Phase-specific data
+Phase_1_Camera_Hardware_Setup/data/*
+Phase_2_Dataset_Object_Detection/datasets/raw/*
+Phase_2_Dataset_Object_Detection/datasets/processed/*
+Phase_2_Dataset_Object_Detection/exports/*
+
+# Preserve directory placeholders
+!Phase_*/**/.gitkeep
 
 # Flutter
 .dart_tool/

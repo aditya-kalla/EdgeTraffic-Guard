@@ -1,0 +1,84 @@
+# Local DEVELOPMENT only. Ports bound to 127.0.0.1. TLS fixture: profile "tls".
+name: edgetraffic
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-edgetraffic}
+      POSTGRES_USER: ${POSTGRES_USER:-edgetraffic}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_USER: ${APP_DB_USER:-etg_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/etg:ro
+      - ./tests:/etg-tests:ro
+      - ./infra/postgres/10-app-role.sh:/docker-entrypoint-initdb.d/10-app-role.sh:ro
+    healthcheck:
+      # TCP, so the temporary socket-only server used during first init is not "healthy"
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etg/start.sh"]
+    environment:
+      MQTT_SERVER_USER: etg-server
+      MQTT_SERVER_PASSWORD: ${MQTT_SERVER_PASSWORD:?set MQTT_SERVER_PASSWORD in .env}
+      MQTT_NODE_USER: N01
+      MQTT_NODE_PASSWORD: ${MQTT_NODE_PASSWORD:?set MQTT_NODE_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+    volumes:
+      - mqttdata:/mosquitto/data
+      - ./infra/mosquitto:/etg:ro
+      - ./tests:/etg-tests:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -V mqttv5 -h 127.0.0.1 -u \"$$MQTT_SERVER_USER\" -P \"$$MQTT_SERVER_PASSWORD\" -t et/health -q 1 -n"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  # TLS/mTLS test broker: docker compose --profile tls up -d --wait
+  mosquitto-tls:
+    profiles: ["tls"]
+    image: eclipse-mosquitto:2.0.22
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etg/start-tls.sh"]
+    ports:
+      - "127.0.0.1:${MQTT_TLS_PORT:-8883}:8883"
+    volumes:
+      - mqtttlsdata:/mosquitto/data
+      - ./infra/mosquitto:/etg:ro
+      - ./tests:/etg-tests:ro
+      - ./certs/broker:/certs:ro
+      - ./certs/test:/testcerts:ro   # test client keys, for verify-tls.sh only
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -V mqttv5 -h localhost -p 8883 --cafile /testcerts/ca.crt --cert /testcerts/health.crt --key /testcerts/health.key -t et/health -q 1 -n"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  # One-off certificate generator, not a running service: docker compose run --rm certgen
+  certgen:
+    profiles: ["certs"]
+    image: postgis/postgis:17-3.5   # reused because it ships openssl
+    entrypoint: ["/bin/sh", "/etg/gen-certs.sh", "/certs"]
+    volumes:
+      - ./scripts:/etg:ro
+      - ./certs:/certs
+
+volumes:
+  pgdata:
+  mqtttlsdata:
+  mqttdata:
