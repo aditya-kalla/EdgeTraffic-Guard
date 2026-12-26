@@ -1,0 +1,46 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Model weights and datasets
+*.pt
+*.pth
+*.onnx
+*.engine
+*.hef
+data/raw/
+data/processed/
+datasets/
+
+# Experiment outputs
+runs/
+outputs/
+logs/
+checkpoints/
+wandb/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
